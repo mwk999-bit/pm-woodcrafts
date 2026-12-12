@@ -211,7 +211,7 @@ footer{border-top:1px solid var(--line)}
       <div class="tabs scroll" role="tablist" id="tabs"></div>
     </div>
     <div class="grid" id="grid"></div>
-    <p class="wnote" id="wnote">지금 보이는 작품은 예시입니다. 작업대의 「만든 가구」를 연결하면 실제 기록으로 바뀝니다.</p>
+    <p class="wnote" id="wnote">작업대의 「만든 가구」가 아직 비어 있어 예시 작품을 보여 드려요. 작업대에 한 줄 적으면 여기 저절로 실립니다.</p>
   </div>
 </section>
 
@@ -320,12 +320,18 @@ const render=()=>{
   $('#tabs').innerHTML=kinds.map(k=>`<button role="tab" data-k="${k}" aria-selected="${k===tab}">${k==='전체'?'전체':KIND[k]}</button>`).join('');
   const list=works.filter(w=>tab==='전체'||w.k===tab);
   $('#grid').innerHTML=list.map(w=>`<article class="wc"><div class="pic">${pic(w)}</div><div class="tx"><span class="tag">${KIND[w.k]}</span><h3>${esc(w.name)}</h3><div class="meta">${[w.wood,w.size&&w.size+'mm',w.year].filter(Boolean).map(esc).join(' · ')}</div>${w.note?`<p>${esc(w.note)}</p>`:''}</div></article>`).join('');
-  $('#wcount').textContent=works.length+'점';
+  $('#wcount').textContent=live?works.length+'점':'준비 중';
   $('#wnote').hidden=live;
 };
 $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;render()}});
 works=norm(SAMPLE);render();
-fetch('works.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(d=>{const a=norm(Array.isArray(d)?d:(d&&(d.works||d.items||d.furniture))||[]);if(a.length){works=a;live=!!(d&&d.live);render()}}).catch(()=>{});
+/* 작업대 연결: 작업대(gagu-worktable)의 data.js 「만든가구」를 읽어 실적으로 보여 줍니다.
+   이름 · 나무 · 끝난 날 · 어려웠던 것만 씁니다. 걸린 시간과 사진은 홈페이지에 올리지 않습니다. */
+const WT='https://gagu-worktable.vercel.app/data.js';
+const fromWB=list=>(list||[]).filter(g=>g&&g.이름).sort((a,b)=>String(b.끝난날||'').localeCompare(String(a.끝난날||''))).map(g=>({name:g.이름,kind:g.종류||g.이름,wood:g.나무,year:String(g.끝난날||'').slice(0,7).replace('-','.'),note:g.어려웠던것?`어려웠던 점: ${g.어려웠던것}`:''}));
+const wt=document.createElement('script');wt.src=WT;wt.async=true;
+wt.onload=()=>{const a=norm(fromWB(window.WB&&window.WB.만든가구));if(a.length){works=a;live=true;render();$('#wsum').textContent='작업대에 기록한 작업이 그대로 실립니다.'}};
+document.body.appendChild(wt);
 
 /* event */
 const now=new Date(),Y=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
