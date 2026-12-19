@@ -1,0 +1,10 @@
+{
+ "promote_seen": 2,
+ "promote_helped": 2,
+ "prune_unhelpful": 3,
+ "rest_days": 30,
+ "meta_review_every": 5,
+ "skill_review_runs": 10,
+ "playbook_version": 2,
+ "last_meta_review_run": 0
+}

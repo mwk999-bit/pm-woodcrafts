@@ -122,6 +122,7 @@ nav.menu a.ask{background:var(--cob);color:var(--cobink);font-weight:700}
 .form .full{grid-column:1/-1}
 .form .chk{display:flex;gap:10px;align-items:start;font-weight:500}
 .form .chk input{min-height:auto;width:22px;height:22px;margin-top:2px;flex:none}
+.cnt{font-size:12px;font-weight:500;opacity:.7;justify-self:end}
 .done{font-weight:700;color:light-dark(#1d7a46,#6fdb9b);min-height:1.6em;grid-column:1/-1;margin:0}
 .ask ul{padding-left:1.2em;color:var(--mute)}
 
@@ -134,7 +135,7 @@ footer{border-top:1px solid var(--line)}
 </style>
 </head>
 <body>
-<div class="top">연말 주문 제작 이벤트 진행 중 · <a href="#event">자세히 보기</a></div>
+<div class="top" id="top"><span id="topmsg">연말 주문 제작 이벤트</span> · <a href="#event">자세히 보기</a></div>
 <header>
   <div class="hrow">
     <a class="logo" href="#home"><i></i>P&amp;M Woodcrafts</a>
@@ -152,7 +153,7 @@ footer{border-top:1px solid var(--line)}
       <p>P&amp;M Woodcrafts는 식탁, 의자, 수납장을 손님 집의 크기와 쓰임에 맞춰 한 점씩 만드는 원목 가구 공방입니다.</p>
       <div class="btns"><a class="btn cob" href="#contact">주문 제작 문의</a><a class="btn ghost" href="#works">만든 가구 보기</a></div>
       <div class="facts">
-        <div><b id="wcount">6점</b><span>공방에서 만든 가구</span></div>
+        <div><b id="wcount">6점</b><span id="wlabel">공방에서 만든 가구</span></div>
         <div><b>100%</b><span>원목 사용</span></div>
         <div><b>1:1</b><span>크기 맞춤 상담</span></div>
       </div>
@@ -266,13 +267,13 @@ footer{border-top:1px solid var(--line)}
       <ul><li>사진을 보내실 때 집 주소나 얼굴이 보이지 않게 해 주세요.</li><li>남겨 주신 연락처는 공방만 볼 수 있고 홈페이지에는 보이지 않아요.</li></ul>
     </div>
     <form class="form" id="form">
-      <label>이름<input id="fn" required autocomplete="name"></label>
-      <label>연락처<input id="fe" required placeholder="이메일 또는 휴대폰" autocomplete="email"></label>
+      <label>이름<input id="fn" required autocomplete="name" maxlength="50"></label>
+      <label>연락처<input id="fe" required placeholder="이메일 또는 휴대폰" autocomplete="on" maxlength="100"></label>
       <label>가구 종류<select id="fk"><option>식탁</option><option>의자</option><option>수납장</option><option>책장</option><option>스툴·소품</option><option>도마·트레이</option><option>기타</option></select></label>
       <label>희망 수종<select id="fw"><option>상담 후 결정</option><option>월넛</option><option>오크</option><option>체리</option><option>메이플</option></select></label>
-      <label>대략의 크기(mm)<input id="fs" placeholder="예: 1600 × 800 × 740"></label>
+      <label>대략의 크기(mm)<input id="fs" placeholder="예: 1600 × 800 × 740" maxlength="40"></label>
       <label>예산<select id="fb"><option>상담 후 결정</option><option>50만원 이하</option><option>50–150만원</option><option>150–300만원</option><option>300만원 이상</option></select></label>
-      <label class="full">요청사항<textarea id="fm" placeholder="쓰는 사람, 놓을 자리, 원하는 느낌을 적어 주세요."></textarea></label>
+      <label class="full">요청사항<textarea id="fm" placeholder="쓰는 사람, 놓을 자리, 원하는 느낌을 적어 주세요." maxlength="1800" aria-describedby="fmc"></textarea><small id="fmc" class="cnt">0 / 1800자</small></label>
       <label class="full chk"><input type="checkbox" id="fa" required>답장을 위해 이름과 연락처를 받는 데 동의합니다.</label>
       <input name="website" id="fh" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
       <button class="btn cob full" type="submit" id="fbtn">문의 보내기</button>
@@ -310,20 +311,24 @@ shelf:c=>`<rect x="56" y="14" width="88" height="114" rx="3" fill="none" stroke=
 stool:c=>`<ellipse cx="100" cy="66" rx="46" ry="11" fill="${c}"/><path d="M70 74l-10 52M130 74l10 52M88 76l-4 50M112 76l4 50" stroke="${c}" stroke-width="6" style="filter:brightness(.85)"/><path d="M66 104h68" stroke="${c}" stroke-width="5"/>`,
 board:c=>`<rect x="36" y="56" width="128" height="40" rx="6" fill="${c}"/><g fill="#000" opacity=".12">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${40+i*16}" y="60" width="12" height="15" rx="2"/><rect x="${44+i*16}" y="78" width="12" height="14" rx="2"/>`).join('')}</g><rect x="36" y="96" width="128" height="10" rx="3" fill="${c}" style="filter:brightness(.8)"/>`};
 const KIND={table:'식탁·테이블',chair:'의자',cabinet:'수납장',shelf:'책장·선반',stool:'스툴',board:'도마·소품'};
-const KMAP=k=>{k=String(k||'');if(ART[k])return k;return /식탁|테이블|table|desk/i.test(k)?'table':/의자|chair/i.test(k)?'chair':/수납|장|cabinet/i.test(k)?'cabinet':/책장|선반|shelf/i.test(k)?'shelf':/스툴|벤치|stool/i.test(k)?'stool':'board'};
+const KMAP=k=>{k=String(k||'');if(ART[k])return k;return /식탁|테이블|table|desk/i.test(k)?'table':/의자|chair/i.test(k)?'chair':/책장|선반|shelf/i.test(k)?'shelf':/스툴|벤치|stool/i.test(k)?'stool':/수납|장|cabinet/i.test(k)?'cabinet':'board'}; /* 책장 · 스툴을 먼저 본다 — '장'이 책장 · 장부에도 들어 있어서 */
 const pic=w=>`<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="130" rx="74" ry="6" fill="#000" opacity=".1"/>${ART[w.k](WOOD(w.wood))}</svg>`;
 let works,tab='전체',live=false;
 const norm=a=>a.filter(x=>x&&(x.name||x.title)).map(x=>({name:x.name||x.title,k:KMAP(x.kind||x.type||x.category||x.name||x.title),wood:x.wood||x.material||'',size:x.size||'',year:x.year||x.date||x.done||'',note:x.note||x.desc||x.memo||''}));
 const render=()=>{
   const kinds=['전체',...new Set(works.map(w=>w.k))];
   if(!kinds.includes(tab))tab='전체';
-  $('#tabs').innerHTML=kinds.map(k=>`<button role="tab" data-k="${k}" aria-selected="${k===tab}">${k==='전체'?'전체':KIND[k]}</button>`).join('');
+  $('#tabs').innerHTML=kinds.map(k=>`<button type="button" role="tab" data-k="${k}" aria-selected="${k===tab}" tabindex="${k===tab?0:-1}">${k==='전체'?'전체':KIND[k]}</button>`).join('');
   const list=works.filter(w=>tab==='전체'||w.k===tab);
   $('#grid').innerHTML=list.map(w=>`<article class="wc"><div class="pic">${pic(w)}</div><div class="tx"><span class="tag">${KIND[w.k]}</span><h3>${esc(w.name)}</h3><div class="meta">${[w.wood,w.size&&w.size+'mm',w.year].filter(Boolean).map(esc).join(' · ')}</div>${w.note?`<p>${esc(w.note)}</p>`:''}</div></article>`).join('');
-  $('#wcount').textContent=live?works.length+'점':'준비 중';
+  $('#wcount').textContent=works.length+'점';$('#wlabel').textContent=live?'공방에서 만든 가구':'예시로 보여 드리는 가구';
   $('#wnote').hidden=live;
 };
-$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b){tab=b.dataset.k;render()}});
+/* 탭을 다시 그려도 고른 탭에 포커스를 둔다. 화살표 · Home · End로 옮겨 다닌다 */
+const pickTab=(k,focus)=>{tab=k;render();if(focus){const b=$(`#tabs [data-k="${k}"]`);if(b)b.focus()}};
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)pickTab(b.dataset.k,document.activeElement===b||e.detail===0)});
+$('#tabs').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('#tabs button')],i=bs.indexOf(document.activeElement);if(i<0)return;
+  const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:bs.length-1}[e.key];if(j===undefined)return;e.preventDefault();pickTab(bs[(j+bs.length)%bs.length].dataset.k,true)});
 works=norm(SAMPLE);render();
 /* 작업대 연결: 작업대(gagu-worktable)의 data.js 「만든가구」를 읽어 실적으로 보여 줍니다.
    이름 · 나무 · 끝난 날 · 어려웠던 것만 씁니다. 걸린 시간과 사진은 홈페이지에 올리지 않습니다. */
@@ -342,19 +347,27 @@ const EV=[[D(12,15),D(12,24),'크리스마스 선물','기간 안에 계약하�
 const md=d=>`${d.getMonth()+1}.${d.getDate()}`;
 $('#ev').innerHTML=EV.map(([a,b,h,t])=>{const on=today>=a&&today<=b,past=today>b;return `<div class="${on?'now':past?'past':''}"><b>${md(a)}${+a!==+b?' – '+md(b):''}</b><div><b>${h}${on?' · 진행 중':past?' · 종료':''}</b><p>${t}</p></div></div>`}).join('');
 const s=dd(D(12,15),today),e=dd(D(1,1),today);
+/* 맨 위 띠도 같은 날짜로 — 시작 전 · 진행 중 · 끝난 뒤가 이벤트 칸과 늘 같게 */
+$('#topmsg').textContent=s>0?`연말 주문 제작 이벤트 12월 15일 시작 · ${s}일 남음`:e>=0?'연말 주문 제작 이벤트 진행 중':'올해 연말 이벤트는 끝났어요 · 주문 제작 문의는 언제든 받아요';
 $('#xcut').textContent=s>0?`이벤트 시작까지 ${s}일`:e>=0?`이벤트 마감까지 ${e?e+'일':'오늘 하루'}`:'올해 이벤트는 끝났어요';
 
 /* form */
 $('#form').addEventListener('submit',async ev=>{ev.preventDefault();const f=ev.target,btn=$('#fbtn'),out=$('#done');
   const row={name:$('#fn').value,contact:$('#fe').value,item:$('#fk').value,website:$('#fh').value,
-    message:[`수종: ${$('#fw').value}`,`크기: ${$('#fs').value||'미정'}`,`예산: ${$('#fb').value}`,$('#fm').value].join('\n')};
+    message:[`개인정보 동의: 예 (${new Date().toLocaleString('ko-KR')})`,`수종: ${$('#fw').value}`,`크기: ${$('#fs').value||'미정'}`,`예산: ${$('#fb').value}`,$('#fm').value].join('\n')};
+  const fail=m=>{out.style.color='#c0392b';out.textContent=m};
+  const ct=row.contact.trim();
+  if(!(/\S+@\S+\.\S+/.test(ct)||ct.replace(/\D/g,'').length>=9)){fail('연락처를 다시 확인해 주세요. 이메일(예: name@mail.com)이나 휴대폰 번호(예: 010-1234-5678)를 적어 주세요.');$('#fe').focus();return}
+  if(row.message.length>2000){fail('요청사항이 너무 길어요. 조금 줄여서 보내 주세요.');$('#fm').focus();return}
   btn.disabled=true;out.style.color='';out.textContent='보내는 중이에요…';
   try{const r=await fetch('/api/inquiry',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(row)});
     const d=await r.json().catch(()=>({}));
-    if(!r.ok||!d.ok)throw new Error(d.error||'');
-    out.textContent=`${row.name}님, ${row.item} 문의를 받았어요. 남겨 주신 연락처로 답장 드릴게요.`;f.reset();
-  }catch(e){out.style.color='#c0392b';out.textContent='지금은 문의를 보내지 못했어요. 잠시 뒤 다시 시도해 주세요.'+(e.message?` (${e.message})`:'')}
-  btn.disabled=false});
+    if(r.status===400){fail(`보낸 내용을 확인해 주세요. ${d.error||''}`.trim());return}
+    if(!r.ok||!d.ok){fail('공방 문의함에 잠시 문제가 있어요. 적어 주신 내용은 그대로 있으니 잠시 뒤 다시 보내 주세요.');return}
+    out.textContent=`${row.name}님, ${row.item} 문의를 받았어요. 남겨 주신 연락처로 답장 드릴게요.`;f.reset();$('#fmc').textContent='0 / 1800자';
+  }catch(e){fail('인터넷 연결이 끊긴 것 같아요. 적어 주신 내용은 그대로 있으니 연결을 확인한 뒤 다시 보내 주세요.')}
+  finally{btn.disabled=false}});
+$('#fm').addEventListener('input',()=>{const n=$('#fm').value.length;$('#fmc').textContent=`${n} / 1800자`;$('#fmc').style.color=n>=1700?'#c0392b':''});
 }
 </script>
 </body>
