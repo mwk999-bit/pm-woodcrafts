@@ -267,7 +267,7 @@ footer{border-top:1px solid var(--line)}
     </div>
     <form class="form" id="form">
       <label>이름<input id="fn" required autocomplete="name"></label>
-      <label>연락처<input id="fe" required placeholder="이메일 또는 휴대폰" autocomplete="email"></label>
+      <label>연락처<input id="fe" required placeholder="이메일 또는 휴대폰" autocomplete="on"></label>
       <label>가구 종류<select id="fk"><option>식탁</option><option>의자</option><option>수납장</option><option>책장</option><option>스툴·소품</option><option>도마·트레이</option><option>기타</option></select></label>
       <label>희망 수종<select id="fw"><option>상담 후 결정</option><option>월넛</option><option>오크</option><option>체리</option><option>메이플</option></select></label>
       <label>대략의 크기(mm)<input id="fs" placeholder="예: 1600 × 800 × 740"></label>
@@ -310,7 +310,7 @@ shelf:c=>`<rect x="56" y="14" width="88" height="114" rx="3" fill="none" stroke=
 stool:c=>`<ellipse cx="100" cy="66" rx="46" ry="11" fill="${c}"/><path d="M70 74l-10 52M130 74l10 52M88 76l-4 50M112 76l4 50" stroke="${c}" stroke-width="6" style="filter:brightness(.85)"/><path d="M66 104h68" stroke="${c}" stroke-width="5"/>`,
 board:c=>`<rect x="36" y="56" width="128" height="40" rx="6" fill="${c}"/><g fill="#000" opacity=".12">${[0,1,2,3,4,5,6,7].map(i=>`<rect x="${40+i*16}" y="60" width="12" height="15" rx="2"/><rect x="${44+i*16}" y="78" width="12" height="14" rx="2"/>`).join('')}</g><rect x="36" y="96" width="128" height="10" rx="3" fill="${c}" style="filter:brightness(.8)"/>`};
 const KIND={table:'식탁·테이블',chair:'의자',cabinet:'수납장',shelf:'책장·선반',stool:'스툴',board:'도마·소품'};
-const KMAP=k=>{k=String(k||'');if(ART[k])return k;return /식탁|테이블|table|desk/i.test(k)?'table':/의자|chair/i.test(k)?'chair':/수납|장|cabinet/i.test(k)?'cabinet':/책장|선반|shelf/i.test(k)?'shelf':/스툴|벤치|stool/i.test(k)?'stool':'board'};
+const KMAP=k=>{k=String(k||'');if(ART[k])return k;return /식탁|테이블|table|desk/i.test(k)?'table':/의자|chair/i.test(k)?'chair':/책장|선반|shelf/i.test(k)?'shelf':/스툴|벤치|stool/i.test(k)?'stool':/수납|장|cabinet/i.test(k)?'cabinet':'board'}; /* 책장 · 스툴을 먼저 본다 — '장'이 책장 · 장부에도 들어 있어서 */
 const pic=w=>`<svg viewBox="0 0 200 150" aria-hidden="true"><ellipse cx="100" cy="130" rx="74" ry="6" fill="#000" opacity=".1"/>${ART[w.k](WOOD(w.wood))}</svg>`;
 let works,tab='전체',live=false;
 const norm=a=>a.filter(x=>x&&(x.name||x.title)).map(x=>({name:x.name||x.title,k:KMAP(x.kind||x.type||x.category||x.name||x.title),wood:x.wood||x.material||'',size:x.size||'',year:x.year||x.date||x.done||'',note:x.note||x.desc||x.memo||''}));
