@@ -330,13 +330,10 @@ $('#tabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)
 $('#tabs').addEventListener('keydown',e=>{const bs=[...document.querySelectorAll('#tabs button')],i=bs.indexOf(document.activeElement);if(i<0)return;
   const j={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:bs.length-1}[e.key];if(j===undefined)return;e.preventDefault();pickTab(bs[(j+bs.length)%bs.length].dataset.k,true)});
 works=norm(SAMPLE);render();
-/* 작업대 연결: 작업대(gagu-worktable)의 data.js 「만든가구」를 읽어 실적으로 보여 줍니다.
-   이름 · 나무 · 끝난 날 · 어려웠던 것만 씁니다. 걸린 시간과 사진은 홈페이지에 올리지 않습니다. */
-const WT='https://gagu-worktable.vercel.app/data.js';
-const fromWB=list=>(list||[]).filter(g=>g&&g.이름).sort((a,b)=>String(b.끝난날||'').localeCompare(String(a.끝난날||''))).map(g=>({name:g.이름,kind:g.종류||g.이름,wood:g.나무,year:String(g.끝난날||'').slice(0,7).replace('-','.'),note:g.어려웠던것?`어려웠던 점: ${g.어려웠던것}`:''}));
-const wt=document.createElement('script');wt.src=WT;wt.async=true;
-wt.onload=()=>{const a=norm(fromWB(window.WB&&window.WB.만든가구));if(a.length){works=a;live=true;render();$('#wsum').textContent='작업대에 기록한 작업이 그대로 실립니다.'}};
-document.body.appendChild(wt);
+/* 작업대 연결: 작업대(gagu-worktable)에 적은 「만든 가구」를 수파베이스에서 읽어 실적으로 보여 줍니다(/api/works → 수파베이스 함수 works).
+   이름 · 종류 · 나무 · 끝난 날 · 어려웠던 점만 옵니다. 걸린 시간과 사진은 수파베이스가 내주지 않습니다. */
+const fromWT=list=>(list||[]).filter(g=>g&&g.name).map(g=>({name:g.name,kind:g.kind||g.name,wood:g.wood,year:String(g.finished_on||'').slice(0,7).replace('-','.'),note:g.difficulty?`어려웠던 점: ${g.difficulty}`:''}));
+fetch('/api/works').then(r=>r.ok?r.json():null).then(d=>{const a=norm(fromWT(d&&d.works));if(a.length){works=a;live=true;render();$('#wsum').textContent='작업대에 기록한 작업이 그대로 실립니다.'}}).catch(()=>{});
 
 /* event */
 const now=new Date(),Y=now.getMonth()===0?now.getFullYear()-1:now.getFullYear();
